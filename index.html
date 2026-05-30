@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏆 Bảng Thi Đua CTV</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0D0F14;
+  --bg2: #13161D;
+  --bg3: #1A1E28;
+  --bg4: #222736;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #E8EAF0;
+  --text2: #8890A8;
+  --text3: #555D75;
+  --gold: #F5C842;
+  --gold2: rgba(245,200,66,0.12);
+  --silver: #A0AABC;
+  --bronze: #CD7F4A;
+  --lf: #4E9FFF;
+  --lf2: rgba(78,159,255,0.12);
+  --dg: #FF6B9D;
+  --dg2: rgba(255,107,157,0.12);
+  --gs: #3ECFAB;
+  --gs2: rgba(62,207,171,0.12);
+  --gd: #FF9F4A;
+  --gd2: rgba(255,159,74,0.12);
+  --green: #3ECFAB;
+  --red: #FF5A5A;
+  --radius: 12px;
+  --radius2: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+/* scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
+
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:220px;min-width:220px;background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:14px 24px;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:10px;
+}
+.content{padding:24px;flex:1;overflow-y:auto}
+
+/* SIDEBAR */
+.logo{
+  padding:20px 18px 14px;
+  border-bottom:1px solid var(--border);
+}
+.logo-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--text);letter-spacing:-0.3px}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav-section{padding:14px 10px 6px;font-size:10px;font-weight:600;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 14px;
+  cursor:pointer;border-radius:var(--radius2);margin:1px 6px;
+  color:var(--text2);font-size:13px;font-weight:400;
+  transition:all .15s;border:1px solid transparent;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.nav-item .nav-icon{font-size:15px;width:18px;text-align:center}
+.nav-team{
+  display:flex;align-items:center;gap:8px;padding:7px 14px;
+  cursor:pointer;border-radius:var(--radius2);margin:1px 6px;
+  color:var(--text2);font-size:12px;transition:all .15s;
+}
+.nav-team:hover{background:var(--bg3);color:var(--text)}
+.nav-team.active{color:var(--text)}
+.team-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sidebar-footer{margin-top:auto;padding:14px;border-top:1px solid var(--border)}
+.week-nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.week-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  padding:5px 8px;border-radius:6px;cursor:pointer;font-size:13px;transition:all .15s}
+.week-btn:hover{background:var(--bg4);color:var(--text)}
+.week-label{font-size:12px;color:var(--text);font-weight:500;text-align:center;flex:1}
+
+/* TOPBAR */
+.topbar-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.btn{
+  padding:7px 14px;border-radius:var(--radius2);font-size:13px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border2);background:var(--bg3);
+  color:var(--text);transition:all .15s;font-family:'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--bg4);border-color:var(--border2)}
+.btn.primary{background:var(--gold);color:#0D0F14;border-color:transparent;font-weight:600}
+.btn.primary:hover{background:#e8ba30}
+.btn.danger{background:rgba(255,90,90,0.1);color:var(--red);border-color:rgba(255,90,90,0.2)}
+
+/* METRICS */
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.metric-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);padding:16px 18px;
+  transition:border-color .2s;
+}
+.metric-card:hover{border-color:var(--border2)}
+.metric-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.metric-lbl{font-size:11px;color:var(--text3);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.metric-badge{font-size:11px;margin-top:8px;font-weight:500;display:inline-flex;align-items:center;gap:4px}
+.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--text2)}
+
+/* REWARD RULES */
+.rules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.rule-card{
+  border-radius:var(--radius);padding:14px 16px;
+  border:1px solid;text-align:center;
+}
+.rule-card.high{background:rgba(245,200,66,0.07);border-color:rgba(245,200,66,0.2)}
+.rule-card.mid{background:rgba(78,159,255,0.07);border-color:rgba(78,159,255,0.2)}
+.rule-card.low{background:rgba(160,170,188,0.07);border-color:rgba(160,170,188,0.15)}
+.rule-amt{font-family:'Syne',sans-serif;font-size:22px;font-weight:800}
+.rule-card.high .rule-amt{color:var(--gold)}
+.rule-card.mid .rule-amt{color:var(--lf)}
+.rule-card.low .rule-amt{color:var(--silver)}
+.rule-name{font-size:11px;color:var(--text2);margin-top:3px}
+.rule-cond{font-size:10px;margin-top:8px;padding:3px 8px;border-radius:20px;display:inline-block}
+.rule-card.high .rule-cond{background:var(--gold2);color:var(--gold)}
+.rule-card.mid .rule-cond{background:var(--lf2);color:var(--lf)}
+.rule-card.low .rule-cond{background:rgba(160,170,188,0.1);color:var(--silver)}
+
+/* SECTION HEADER */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px}
+.section-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.2px}
+
+/* LEADERBOARD */
+.lb-header{
+  display:grid;grid-template-columns:44px 1fr 90px 100px 70px 90px 90px;
+  gap:8px;padding:6px 12px;margin-bottom:4px;
+}
+.lb-col{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;text-align:center}
+.lb-col:nth-child(2){text-align:left}
+.ctv-row{
+  display:grid;grid-template-columns:44px 1fr 90px 100px 70px 90px 90px;
+  gap:8px;padding:11px 12px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius);margin-bottom:6px;align-items:center;
+  transition:all .15s;cursor:default;
+}
+.ctv-row:hover{border-color:var(--border2);background:var(--bg3)}
+.ctv-row.top1{border-color:rgba(245,200,66,0.25);background:rgba(245,200,66,0.04)}
+.ctv-row.top2{border-color:rgba(160,170,188,0.2)}
+.ctv-row.top3{border-color:rgba(205,127,74,0.2)}
+.rank-badge{
+  width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-size:12px;font-weight:700;
+  flex-shrink:0;
+}
+.rank-badge.r1{background:var(--gold2);color:var(--gold);font-size:16px}
+.rank-badge.r2{background:rgba(160,170,188,0.1);color:var(--silver);font-size:16px}
+.rank-badge.r3{background:rgba(205,127,74,0.1);color:var(--bronze);font-size:16px}
+.rank-badge.rn{background:var(--bg3);color:var(--text3);font-size:11px}
+.ctv-name{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctv-info{display:flex;align-items:center;gap:6px;margin-top:3px}
+.level-badge{
+  padding:1px 6px;border-radius:4px;font-size:9px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.lv-S{background:rgba(245,200,66,0.15);color:var(--gold)}
+.lv-A{background:rgba(78,159,255,0.15);color:var(--lf)}
+.lv-B{background:rgba(62,207,171,0.15);color:var(--gs)}
+.lv-C{background:rgba(160,170,188,0.1);color:var(--silver)}
+.team-tag{font-size:10px;color:var(--text3)}
+.num-cell{text-align:center;font-size:13px;font-weight:500;color:var(--text)}
+.prog-wrap{height:4px;background:var(--bg4);border-radius:2px;margin-top:4px;overflow:hidden}
+.prog-bar{height:100%;border-radius:2px;transition:width .6s ease}
+.pct-text{font-size:12px;font-weight:500;text-align:center}
+.reward-pill{
+  padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;
+  text-align:center;white-space:nowrap;
+}
+.rwd-high{background:var(--gold2);color:var(--gold)}
+.rwd-mid{background:var(--lf2);color:var(--lf)}
+.rwd-low{background:rgba(160,170,188,0.1);color:var(--silver)}
+
+/* TABS */
+.period-tabs{display:flex;gap:4px;background:var(--bg3);border:1px solid var(--border);padding:3px;border-radius:10px}
+.period-tab{
+  padding:5px 14px;border-radius:8px;font-size:12px;font-weight:500;
+  cursor:pointer;color:var(--text2);transition:all .15s;border:none;background:transparent;
+  font-family:'DM Sans',sans-serif;
+}
+.period-tab.active{background:var(--bg4);color:var(--text);border:1px solid var(--border2)}
+
+/* UPLOAD */
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.upload-zone{
+  border:1.5px dashed var(--border2);border-radius:var(--radius);
+  padding:20px;text-align:center;cursor:pointer;position:relative;
+  transition:all .2s;background:var(--bg2);
+}
+.upload-zone:hover{border-color:var(--gold);background:rgba(245,200,66,0.03)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:28px;margin-bottom:8px}
+.upload-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.upload-desc{font-size:11px;color:var(--text3)}
+.upload-format{font-size:10px;color:var(--text3);margin-top:6px;font-style:italic}
+
+/* HISTORY TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.htable{width:100%;border-collapse:collapse;font-size:13px}
+.htable th{
+  padding:10px 14px;text-align:left;font-size:10px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px;color:var(--text3);
+  background:var(--bg3);border-bottom:1px solid var(--border);
+}
+.htable td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+.htable tr:last-child td{border-bottom:none}
+.htable tr:hover td{background:var(--bg3)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+
+/* CTV MANAGEMENT */
+.ctv-manage-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ctv-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:14px 16px;transition:border-color .15s;
+}
+.ctv-card:hover{border-color:var(--border2)}
+.ctv-card-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:6px}
+.ctv-card-meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ctv-card-actions{display:flex;gap:6px;margin-top:10px}
+
+/* MODAL */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+  z-index:1000;align-items:center;justify-content:center;padding:20px;
+}
+.modal-overlay.open{display:flex}
+.modal{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:16px;
+  padding:24px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;
+  animation:modalIn .2s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(.95) translateY(10px)}to{opacity:1;transform:none}}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;margin-bottom:4px;color:var(--text)}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:20px}
+.form-row{margin-bottom:14px}
+.form-label{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:.4px}
+.form-input,.form-select{
+  width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border2);
+  border-radius:var(--radius2);color:var(--text);font-size:13px;
+  font-family:'DM Sans',sans-serif;outline:none;transition:border-color .15s;
+}
+.form-input:focus,.form-select:focus{border-color:var(--gold)}
+.form-select option{background:var(--bg3)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);padding:11px 18px;border-radius:10px;
+  font-size:13px;font-weight:500;z-index:9999;
+  opacity:0;transform:translateY(10px);transition:all .25s;
+  pointer-events:none;max-width:320px;
+}
+.toast.show{opacity:1;transform:none}
+.toast.success{border-color:rgba(62,207,171,0.3);color:var(--gs)}
+.toast.error{border-color:rgba(255,90,90,0.3);color:var(--red)}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty-icon{font-size:36px;margin-bottom:10px}
+
+/* CHART BAR */
+.chart-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:10px}
+.chart-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.chart-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .4s ease;position:relative;cursor:pointer}
+.chart-bar:hover{opacity:.8}
+.chart-bar-label{font-size:10px;color:var(--text3);text-align:center;white-space:nowrap}
+.chart-bar-val{font-size:10px;color:var(--text2);font-weight:500}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .sidebar{display:none}
+  .lb-header,.ctv-row{grid-template-columns:36px 1fr 80px 80px 60px}
+  .lb-col:nth-child(6),.lb-col:nth-child(7),.ctv-row>*:nth-child(6),.ctv-row>*:nth-child(7){display:none}
+  .rules-grid{grid-template-columns:1fr}
+  .upload-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .metrics-grid{grid-template-columns:1fr 1fr}
+  .content{padding:14px}
+}
+
+/* PAGE TRANSITIONS */
+.page{display:none}
+.page.active{display:block}
+
+/* ANIMATION */
+.fade-in{animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stagger-in>*{animation:fadeIn .3s ease both}
+.stagger-in>*:nth-child(1){animation-delay:.05s}
+.stagger-in>*:nth-child(2){animation-delay:.1s}
+.stagger-in>*:nth-child(3){animation-delay:.15s}
+.stagger-in>*:nth-child(4){animation-delay:.2s}
+.stagger-in>*:nth-child(5){animation-delay:.25s}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">🏆 CTV Dashboard</div>
+    <div class="logo-sub">Bảng thi đua gọi điện</div>
+  </div>
+
+  <div class="nav-section">Menu</div>
+  <div class="nav-item active" onclick="showPage('page-ranking',this)" data-page="page-ranking">
+    <span class="nav-icon">📊</span> Bảng xếp hạng
+  </div>
+  <div class="nav-item" onclick="showPage('page-upload',this)" data-page="page-upload">
+    <span class="nav-icon">📁</span> Cập nhật số liệu
+  </div>
+  <div class="nav-item" onclick="showPage('page-history',this)" data-page="page-history">
+    <span class="nav-icon">📋</span> Lịch sử
+  </div>
+  <div class="nav-item" onclick="showPage('page-ctv',this)" data-page="page-ctv">
+    <span class="nav-icon">👥</span> Quản lý CTV
+  </div>
+
+  <div class="nav-section">Lọc Team</div>
+  <div class="nav-team active" onclick="filterTeam('all',this)" id="team-all">
+    <span class="team-dot" style="background:#888"></span> Tất cả team
+  </div>
+  <div class="nav-team" onclick="filterTeam('lf',this)" id="team-lf">
+    <span class="team-dot" style="background:var(--lf)"></span> Chăm lần đầu
+  </div>
+  <div class="nav-team" onclick="filterTeam('dg',this)" id="team-dg">
+    <span class="team-dot" style="background:var(--dg)"></span> Chăm đổi gói
+  </div>
+  <div class="nav-team" onclick="filterTeam('gs',this)" id="team-gs">
+    <span class="team-dot" style="background:var(--gs)"></span> Gia hạn sớm
+  </div>
+  <div class="nav-team" onclick="filterTeam('gd',this)" id="team-gd">
+    <span class="team-dot" style="background:var(--gd)"></span> Gia hạn đúng
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="week-nav">
+      <button class="week-btn" onclick="changeWeek(-1)">◀</button>
+      <div class="week-label" id="week-label">Tuần này</div>
+      <button class="week-btn" onclick="changeWeek(1)">▶</button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">📊 Bảng Xếp Hạng</div>
+    <div class="topbar-right">
+      <div class="period-tabs">
+        <button class="period-tab active" onclick="switchPeriod('week',this)">Tuần</button>
+        <button class="period-tab" onclick="switchPeriod('month',this)">Tháng</button>
+      </div>
+      <button class="btn primary" onclick="openAddModal()">+ Cập nhật</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- PAGE: RANKING -->
+    <div class="page active fade-in" id="page-ranking">
+
+      <div class="metrics-grid stagger-in" id="metrics-grid"></div>
+
+      <div class="section-header">
+        <div class="section-title">Quy tắc thưởng</div>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-card high">
+          <div class="rule-amt">300k</div>
+          <div class="rule-name">Vượt định mức</div>
+          <div class="rule-cond">▸ 500 số done/tuần</div>
+        </div>
+        <div class="rule-card mid">
+          <div class="rule-amt">100k</div>
+          <div class="rule-name">Đạt định mức</div>
+          <div class="rule-cond">200 – 499 số/tuần</div>
+        </div>
+        <div class="rule-card low">
+          <div class="rule-amt">50k</div>
+          <div class="rule-name">Cơ bản</div>
+          <div class="rule-cond">Dưới 200 số/tuần</div>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="section-title">Top 7 CTV theo số done</div>
+        <div class="chart-bars" id="chart-bars"></div>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Bảng xếp hạng CTV</div>
+        <div style="font-size:11px;color:var(--text3)" id="lb-count"></div>
+      </div>
+
+      <div class="lb-header">
+        <div class="lb-col">#</div>
+        <div class="lb-col" style="text-align:left">CTV</div>
+        <div class="lb-col">Được giao</div>
+        <div class="lb-col">Done / Tiến độ</div>
+        <div class="lb-col">Tỷ lệ</div>
+        <div class="lb-col">Thưởng</div>
+        <div class="lb-col">Hành động</div>
+      </div>
+      <div id="leaderboard"></div>
+    </div>
+
+    <!-- PAGE: UPLOAD -->
+    <div class="page fade-in" id="page-upload">
+      <div class="section-header">
+        <div class="section-title">Tải lên số liệu hàng ngày</div>
+      </div>
+      <div class="upload-grid">
+        <div class="upload-zone" onclick="document.getElementById('file-assigned').click()">
+          <input type="file" id="file-assigned" accept=".csv,.xlsx,.xls" onchange="handleUpload(this,'assigned')">
+          <div class="upload-icon">📥</div>
+          <div class="upload-title">Số được giao hôm nay</div>
+          <div class="upload-desc">Danh sách số giao cho CTV</div>
+          <div class="upload-format">CSV / Excel · Cột: ten_ctv, so_giao, ngay</div>
+        </div>
+        <div class="upload-zone" onclick="document.getElementById('file-done').click()">
+          <input type="file" id="file-done" accept=".csv,.xlsx,.xls" onchange="handleUpload(this,'done')">
+          <div class="upload-icon">✅</div>
+          <div class="upload-title">Số gọi done hôm nay</div>
+          <div class="upload-desc">Kết quả gọi trong ngày</div>
+          <div class="upload-format">CSV / Excel · Cột: ten_ctv, so_done, ngay</div>
+        </div>
+      </div>
+      <div class="section-header" style="margin-top:8px">
+        <div class="section-title">Mẫu file CSV</div>
+        <button class="btn" onclick="downloadSample()">⬇ Tải mẫu CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="htable">
+          <thead><tr><th>Cột</th><th>Kiểu dữ liệu</th><th>Ví dụ</th><th>Bắt buộc</th></tr></thead>
+          <tbody>
+            <tr><td>ten_ctv</td><td>Văn bản</td><td>Nguyễn Thị Lan</td><td>✓</td></tr>
+            <tr><td>so_giao / so_done</td><td>Số nguyên</td><td>85</td><td>✓</td></tr>
+            <tr><td>ngay</td><td>Ngày (YYYY-MM-DD)</td><td>2025-05-30</td><td>✓</td></tr>
+            <tr><td>ghi_chu</td><td>Văn bản</td><td>Ca sáng</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: HISTORY -->
+    <div class="page fade-in" id="page-history">
+      <div class="section-header">
+        <div class="section-title">Lịch sử cập nhật số liệu</div>
+        <button class="btn danger" onclick="clearHistory()">🗑 Xoá lịch sử</button>
+      </div>
+      <div class="table-wrap">
+        <table class="htable">
+          <thead><tr>
+            <th>Ngày</th><th>CTV</th><th>Team</th><th>Số giao</th><th>Số done</th><th>Nguồn</th><th>Ghi chú</th>
+          </tr></thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGE: CTV MANAGEMENT -->
+    <div class="page fade-in" id="page-ctv">
+      <div class="section-header">
+        <div class="section-title">Danh sách CTV (<span id="ctv-count">0</span>)</div>
+        <button class="btn primary" onclick="openCTVModal()">+ Thêm CTV</button>
+      </div>
+      <div class="ctv-manage-grid" id="ctv-manage-grid"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL: ADD ENTRY -->
+<div class="modal-overlay" id="modal-entry">
+  <div class="modal">
+    <div class="modal-title">Cập nhật số liệu</div>
+    <div class="modal-sub">Nhập số thủ công cho CTV</div>
+    <div class="form-row">
+      <label class="form-label">Chọn CTV</label>
+      <select class="form-select" id="m-ctv-sel"></select>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Ngày</label>
+      <input type="date" class="form-input" id="m-date">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-row">
+        <label class="form-label">Số được giao</label>
+        <input type="number" class="form-input" id="m-assigned" placeholder="0" min="0">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Số done</label>
+        <input type="number" class="form-input" id="m-done-inp" placeholder="0" min="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Ghi chú</label>
+      <input type="text" class="form-input" id="m-note" placeholder="Tuỳ chọn...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-entry')">Hủy</button>
+      <button class="btn primary" onclick="saveEntry()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD/EDIT CTV -->
+<div class="modal-overlay" id="modal-ctv">
+  <div class="modal">
+    <div class="modal-title" id="ctv-modal-title">Thêm CTV mới</div>
+    <div class="modal-sub">Điền thông tin cộng tác viên</div>
+    <div class="form-row">
+      <label class="form-label">Họ tên CTV</label>
+      <input type="text" class="form-input" id="ctv-name-inp" placeholder="Nguyễn Văn A">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-row">
+        <label class="form-label">Team</label>
+        <select class="form-select" id="ctv-team-sel">
+          <option value="lf">Chăm lần đầu</option>
+          <option value="dg">Chăm đổi gói</option>
+          <option value="gs">Gia hạn sớm</option>
+          <option value="gd">Gia hạn đúng</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Level</label>
+        <select class="form-select" id="ctv-level-sel">
+          <option value="S">S – Xuất sắc</option>
+          <option value="A">A – Giỏi</option>
+          <option value="B" selected>B – Khá</option>
+          <option value="C">C – Trung bình</option>
+        </select>
+      </div>
+    </div>
+    <input type="hidden" id="ctv-edit-id">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-ctv')">Hủy</button>
+      <button class="btn primary" onclick="saveCTV()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const TEAMS = {
+  lf:{name:'Chăm lần đầu',color:'var(--lf)',hex:'#4E9FFF'},
+  dg:{name:'Chăm đổi gói',color:'var(--dg)',hex:'#FF6B9D'},
+  gs:{name:'Gia hạn sớm',color:'var(--gs)',hex:'#3ECFAB'},
+  gd:{name:'Gia hạn đúng',color:'var(--gd)',hex:'#FF9F4A'},
+};
+
+function defCTV(){
+  return [
+    {id:1,name:'Nguyễn Thị Lan',team:'lf',level:'S'},
+    {id:2,name:'Trần Văn Minh',team:'gs',level:'A'},
+    {id:3,name:'Phạm Thúy Hà',team:'dg',level:'S'},
+    {id:4,name:'Lý Văn An',team:'gd',level:'S'},
+    {id:5,name:'Trịnh Thị Ngọc',team:'dg',level:'A'},
+    {id:6,name:'Lê Đức Thành',team:'gd',level:'A'},
+    {id:7,name:'Ngô Bảo Châu',team:'lf',level:'B'},
+    {id:8,name:'Vũ Thanh Tâm',team:'gs',level:'A'},
+    {id:9,name:'Hoàng Thị Mai',team:'dg',level:'B'},
+    {id:10,name:'Đặng Quốc Hùng',team:'gd',level:'B'},
+    {id:11,name:'Phan Thị Hoa',team:'lf',level:'B'},
+    {id:12,name:'Bùi Thị Yến',team:'lf',level:'C'},
+    {id:13,name:'Đinh Văn Tú',team:'gs',level:'C'},
+    {id:14,name:'Mai Đức Long',team:'gs',level:'C'},
+  ];
+}
+
+function defEntries(){
+  // Generate sample weekly data
+  const entries = [];
+  const ctvs = defCTV();
+  const today = new Date();
+  const base = {
+    1:[90,84],2:[85,78],3:[82,76],4:[88,81],5:[80,74],
+    6:[78,72],7:[72,65],8:[70,63],9:[68,58],10:[66,52],
+    11:[60,46],12:[55,40],13:[50,35],14:[48,30],
+  };
+  for(let d=6;d>=0;d--){
+    const dt = new Date(today); dt.setDate(dt.getDate()-d);
+    const dateStr = dt.toISOString().split('T')[0];
+    ctvs.forEach(c=>{
+      const [a,dn] = base[c.id]||[50,30];
+      const rand = (v,spread)=>Math.max(0,Math.round(v+(Math.random()-.4)*spread));
+      entries.push({
+        id: Date.now()+Math.random(),
+        ctvId:c.id, ctvName:c.name, team:c.team,
+        date:dateStr,
+        assigned: rand(a,20),
+        done: rand(dn,18),
+        source:'mẫu', note:''
+      });
+    });
+  }
+  return entries;
+}
+
+let ctvList = JSON.parse(localStorage.getItem('ctv_list')||'null') || defCTV();
+let entries = JSON.parse(localStorage.getItem('ctv_entries')||'null') || defEntries();
+let nextId = Math.max(...ctvList.map(c=>c.id), 0) + 1;
+
+function save(){
+  localStorage.setItem('ctv_list', JSON.stringify(ctvList));
+  localStorage.setItem('ctv_entries', JSON.stringify(entries));
+}
+
+// ============ PERIOD / WEEK ============
+let period = 'week'; // 'week' | 'month'
+let weekOffset = 0;
+let teamFilter = 'all';
+
+function getWeekRange(offset=0){
+  const now = new Date();
+  const day = now.getDay()||7;
+  const mon = new Date(now); mon.setDate(now.getDate()-day+1+offset*7);
+  const sun = new Date(mon); sun.setDate(mon.getDate()+6);
+  return {mon, sun};
+}
+
+function getMonthRange(){
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date(now.getFullYear(), now.getMonth()+1, 0);
+  return {start, end};
+}
+
+function fmtDate(d){
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+function updateWeekLabel(){
+  if(period==='week'){
+    const {mon,sun} = getWeekRange(weekOffset);
+    const lbl = weekOffset===0?'Tuần này':weekOffset===-1?'Tuần trước':`${fmtDate(mon)}–${fmtDate(sun)}`;
+    document.getElementById('week-label').textContent = lbl;
+  } else {
+    const now = new Date();
+    document.getElementById('week-label').textContent = `Tháng ${now.getMonth()+1}/${now.getFullYear()}`;
+  }
+}
+
+function getFilteredEntries(){
+  let from, to;
+  if(period==='week'){
+    const {mon,sun} = getWeekRange(weekOffset);
+    from = mon.toISOString().split('T')[0];
+    to = sun.toISOString().split('T')[0];
+  } else {
+    const {start,end} = getMonthRange();
+    from = start.toISOString().split('T')[0];
+    to = end.toISOString().split('T')[0];
+  }
+  return entries.filter(e=>e.date>=from && e.date<=to);
+}
+
+function aggregateCTV(filtered){
+  const map = {};
+  filtered.forEach(e=>{
+    if(!map[e.ctvId]) map[e.ctvId]={ctvId:e.ctvId,ctvName:e.ctvName,team:e.team,assigned:0,done:0};
+    map[e.ctvId].assigned += e.assigned;
+    map[e.ctvId].done += e.done;
+  });
+  // Add CTVs with 0 if they exist
+  ctvList.forEach(c=>{
+    if(!map[c.id]) map[c.id]={ctvId:c.id,ctvName:c.name,team:c.team,assigned:0,done:0};
+  });
+  return Object.values(map);
+}
+
+function getReward(done){
+  if(done>500) return {label:'300k',cls:'rwd-high',val:300};
+  if(done>=200) return {label:'100k',cls:'rwd-mid',val:100};
+  return {label:'50k',cls:'rwd-low',val:50};
+}
+
+// ============ RENDER ============
+function render(){
+  updateWeekLabel();
+  const filtered = getFilteredEntries();
+  let agg = aggregateCTV(filtered);
+  if(teamFilter!=='all') agg = agg.filter(a=>a.team===teamFilter);
+  agg.sort((a,b)=>b.done-a.done);
+  renderMetrics(agg, filtered);
+  renderChart(agg);
+  renderLeaderboard(agg);
+  renderHistory();
+  renderCTVManage();
+  document.getElementById('lb-count').textContent = `${agg.length} CTV`;
+  document.getElementById('ctv-count').textContent = ctvList.length;
+}
+
+function renderMetrics(agg, filtered){
+  const totalDone = agg.reduce((s,a)=>s+a.done,0);
+  const totalAssigned = agg.reduce((s,a)=>s+a.assigned,0);
+  const totalReward = agg.reduce((s,a)=>s+getReward(a.done).val,0);
+  const rate = totalAssigned>0?Math.round(totalDone/totalAssigned*100):0;
+  const overKPI = agg.filter(a=>a.done>500).length;
+  document.getElementById('metrics-grid').innerHTML = `
+    <div class="metric-card">
+      <div class="metric-val">${totalDone.toLocaleString('vi')}</div>
+      <div class="metric-lbl">Tổng số done</div>
+      <div class="metric-badge up">▲ ${rate}% tỷ lệ HT</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">${totalAssigned.toLocaleString('vi')}</div>
+      <div class="metric-lbl">Tổng số được giao</div>
+      <div class="metric-badge neutral">${agg.length} CTV hoạt động</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val" style="color:var(--gold)">${totalReward.toLocaleString('vi')}k</div>
+      <div class="metric-lbl">Tổng thưởng</div>
+      <div class="metric-badge up">${overKPI} CTV vượt 500</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-val">${rate}%</div>
+      <div class="metric-lbl">Tỷ lệ hoàn thành</div>
+      <div class="metric-badge ${rate>=85?'up':rate>=70?'neutral':'down'}">${rate>=85?'Tốt':rate>=70?'Trung bình':'Cần cải thiện'}</div>
+    </div>
+  `;
+}
+
+function renderChart(agg){
+  const top7 = [...agg].sort((a,b)=>b.done-a.done).slice(0,7);
+  const maxDone = Math.max(...top7.map(a=>a.done),1);
+  document.getElementById('chart-bars').innerHTML = top7.map(a=>{
+    const h = Math.round((a.done/maxDone)*100);
+    const col = TEAMS[a.team]?.hex||'#888';
+    const short = a.ctvName.split(' ').slice(-1)[0];
+    return `<div class="chart-bar-wrap">
+      <div class="chart-bar-val">${a.done}</div>
+      <div class="chart-bar" style="height:${h}%;background:${col}" title="${a.ctvName}: ${a.done} done"></div>
+      <div class="chart-bar-label">${short}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderLeaderboard(agg){
+  if(!agg.length){
+    document.getElementById('leaderboard').innerHTML='<div class="empty"><div class="empty-icon">📭</div>Không có dữ liệu cho kỳ này</div>';
+    return;
+  }
+  document.getElementById('leaderboard').innerHTML = agg.map((a,i)=>{
+    const rwd = getReward(a.done);
+    const pct = a.assigned>0?Math.round(a.done/a.assigned*100):0;
+    const tc = TEAMS[a.team]?.hex||'#888';
+    const ctv = ctvList.find(c=>c.id===a.ctvId)||{level:'B'};
+    const medals = ['🥇','🥈','🥉'];
+    const rankCls = i<3?`r${i+1}`:'rn';
+    const rowCls = i===0?'top1':i===1?'top2':i===2?'top3':'';
+    return `<div class="ctv-row ${rowCls}">
+      <div style="display:flex;justify-content:center">
+        <div class="rank-badge ${rankCls}">${i<3?medals[i]:'#'+(i+1)}</div>
+      </div>
+      <div>
+        <div class="ctv-name">${a.ctvName}</div>
+        <div class="ctv-info">
+          <span class="level-badge lv-${ctv.level}">${ctv.level}</span>
+          <span class="team-tag" style="color:${tc}">● ${TEAMS[a.team]?.name||a.team}</span>
+        </div>
+      </div>
+      <div class="num-cell">${a.assigned.toLocaleString('vi')}</div>
+      <div>
+        <div class="num-cell">${a.done.toLocaleString('vi')}</div>
+        <div class="prog-wrap"><div class="prog-bar" style="width:${Math.min(pct,100)}%;background:${tc}"></div></div>
+      </div>
+      <div class="pct-text" style="color:${pct>=85?'var(--gs)':pct>=70?'var(--gd)':'var(--dg)'}">${pct}%</div>
+      <div style="text-align:center"><span class="reward-pill ${rwd.cls}">${rwd.label}</span></div>
+      <div style="text-align:center">
+        <button class="btn" style="padding:4px 10px;font-size:11px" onclick="quickUpdate(${a.ctvId})">+ Nhập</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistory(){
+  const sorted = [...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,100);
+  if(!sorted.length){
+    document.getElementById('history-tbody').innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--text3);padding:24px">Chưa có lịch sử</td></tr>';
+    return;
+  }
+  document.getElementById('history-tbody').innerHTML = sorted.map(e=>{
+    const tc = TEAMS[e.team]?.hex||'#888';
+    return `<tr>
+      <td>${e.date}</td>
+      <td style="font-weight:500">${e.ctvName}</td>
+      <td><span class="dot" style="background:${tc}"></span>${TEAMS[e.team]?.name||e.team}</td>
+      <td>${e.assigned}</td>
+      <td><strong>${e.done}</strong></td>
+      <td style="color:var(--text3)">${e.source}</td>
+      <td style="color:var(--text3)">${e.note||'—'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCTVManage(){
+  document.getElementById('ctv-manage-grid').innerHTML = ctvList.map(c=>{
+    const tc = TEAMS[c.team]?.hex||'#888';
+    return `<div class="ctv-card">
+      <div class="ctv-card-name">${c.name}</div>
+      <div class="ctv-card-meta">
+        <span class="level-badge lv-${c.level}">${c.level}</span>
+        <span style="font-size:11px;color:${tc}">● ${TEAMS[c.team]?.name}</span>
+      </div>
+      <div class="ctv-card-actions">
+        <button class="btn" style="padding:4px 10px;font-size:11px;flex:1" onclick="editCTV(${c.id})">✏ Sửa</button>
+        <button class="btn danger" style="padding:4px 10px;font-size:11px" onclick="deleteCTV(${c.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============ MODALS ============
+function openAddModal(){
+  const sel = document.getElementById('m-ctv-sel');
+  sel.innerHTML = ctvList.map(c=>`<option value="${c.id}">${c.name} — ${TEAMS[c.team]?.name}</option>`).join('');
+  document.getElementById('m-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('m-assigned').value='';
+  document.getElementById('m-done-inp').value='';
+  document.getElementById('m-note').value='';
+  document.getElementById('modal-entry').classList.add('open');
+}
+function quickUpdate(ctvId){
+  openAddModal();
+  document.getElementById('m-ctv-sel').value = ctvId;
+}
+function saveEntry(){
+  const ctvId = parseInt(document.getElementById('m-ctv-sel').value);
+  const date = document.getElementById('m-date').value;
+  const assigned = parseInt(document.getElementById('m-assigned').value)||0;
+  const done = parseInt(document.getElementById('m-done-inp').value)||0;
+  const note = document.getElementById('m-note').value;
+  const ctv = ctvList.find(c=>c.id===ctvId);
+  if(!ctv||!date){toast('Vui lòng điền đầy đủ thông tin','error');return;}
+  entries.push({
+    id:Date.now()+Math.random(), ctvId, ctvName:ctv.name, team:ctv.team,
+    date, assigned, done, source:'thủ công', note
+  });
+  save(); render();
+  closeModal('modal-entry');
+  toast(`✓ Đã cập nhật ${ctv.name}: +${done} done, +${assigned} giao`,'success');
+}
+
+function openCTVModal(id=null){
+  document.getElementById('ctv-modal-title').textContent = id?'Chỉnh sửa CTV':'Thêm CTV mới';
+  document.getElementById('ctv-edit-id').value = id||'';
+  if(id){
+    const c = ctvList.find(x=>x.id===id);
+    document.getElementById('ctv-name-inp').value = c.name;
+    document.getElementById('ctv-team-sel').value = c.team;
+    document.getElementById('ctv-level-sel').value = c.level;
+  } else {
+    document.getElementById('ctv-name-inp').value='';
+    document.getElementById('ctv-team-sel').value='lf';
+    document.getElementById('ctv-level-sel').value='B';
+  }
+  document.getElementById('modal-ctv').classList.add('open');
+}
+function editCTV(id){openCTVModal(id)}
+function saveCTV(){
+  const name = document.getElementById('ctv-name-inp').value.trim();
+  const team = document.getElementById('ctv-team-sel').value;
+  const level = document.getElementById('ctv-level-sel').value;
+  const editId = document.getElementById('ctv-edit-id').value;
+  if(!name){toast('Vui lòng nhập họ tên CTV','error');return;}
+  if(editId){
+    const c = ctvList.find(x=>x.id===parseInt(editId));
+    c.name=name; c.team=team; c.level=level;
+    toast(`✓ Đã cập nhật CTV ${name}`,'success');
+  } else {
+    ctvList.push({id:nextId++,name,team,level});
+    toast(`✓ Đã thêm CTV ${name}`,'success');
+  }
+  save(); render(); closeModal('modal-ctv');
+}
+function deleteCTV(id){
+  if(!confirm('Xoá CTV này? Dữ liệu lịch sử vẫn được giữ lại.')) return;
+  ctvList = ctvList.filter(c=>c.id!==id);
+  save(); render();
+  toast('Đã xoá CTV','success');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+
+// ============ UPLOAD ============
+function handleUpload(input, type){
+  const file = input.files[0]; if(!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  toast(`Đang xử lý "${file.name}"...`);
+  if(ext==='csv'){
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const result = Papa.parse(e.target.result,{header:true,skipEmptyLines:true});
+      processUploadData(result.data, type, file.name);
+    };
+    reader.readAsText(file, 'UTF-8');
+  } else {
+    const reader = new FileReader();
+    reader.onload = e=>{
+      const wb = XLSX.read(e.target.result,{type:'binary'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const data = XLSX.utils.sheet_to_json(ws);
+      processUploadData(data, type, file.name);
+    };
+    reader.readAsBinaryString(file);
+  }
+  input.value='';
+}
+
+function processUploadData(rows, type, fname){
+  let added=0, skipped=0;
+  rows.forEach(row=>{
+    const keys = Object.keys(row).map(k=>k.toLowerCase().trim());
+    const getVal = (candidates)=>{
+      for(const c of candidates){
+        const k = keys.find(k=>k.includes(c));
+        if(k!==undefined) return row[Object.keys(row)[keys.indexOf(k)]];
+      }
+      return null;
+    };
+    const ctvName = String(getVal(['ten_ctv','ten','name','ctv'])||'').trim();
+    const dateRaw = getVal(['ngay','date','ngày']);
+    const numRaw = type==='assigned'?getVal(['so_giao','giao','assigned']):getVal(['so_done','done','so done']);
+    if(!ctvName||!dateRaw||numRaw===null){skipped++;return;}
+    const ctv = ctvList.find(c=>c.name.toLowerCase()===ctvName.toLowerCase()||c.name.includes(ctvName)||ctvName.includes(c.name.split(' ').slice(-1)[0]));
+    if(!ctv){skipped++;return;}
+    let date = String(dateRaw);
+    if(date.includes('/')){
+      const parts=date.split('/');
+      if(parts.length===3){
+        if(parts[2].length===4) date=`${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+        else date=`${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+      }
+    }
+    const num = parseInt(numRaw)||0;
+    const existing = entries.find(e=>e.ctvId===ctv.id&&e.date===date&&e.source==='upload:'+fname);
+    if(existing){
+      if(type==='assigned') existing.assigned+=num; else existing.done+=num;
+    } else {
+      entries.push({
+        id:Date.now()+Math.random(), ctvId:ctv.id, ctvName:ctv.name, team:ctv.team,
+        date, assigned:type==='assigned'?num:0, done:type==='done'?num:0,
+        source:`upload:${fname}`, note:''
+      });
+    }
+    added++;
+  });
+  save(); render();
+  toast(`✓ Xử lý "${fname}": ${added} dòng thành công${skipped?`, ${skipped} bỏ qua`:''}`, added>0?'success':'error');
+}
+
+function downloadSample(){
+  const csvContent = type=>'ten_ctv,'+type+',ngay\nNguyễn Thị Lan,85,'+new Date().toISOString().split('T')[0]+'\nTrần Văn Minh,72,'+new Date().toISOString().split('T')[0];
+  const blob = new Blob([csvContent('so_giao')+'\n'+csvContent('so_done')],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='mau_upload_ctv.csv'; a.click();
+}
+
+function clearHistory(){
+  if(!confirm('Xoá toàn bộ lịch sử? Hành động này không thể hoàn tác!')) return;
+  entries = [];
+  save(); render();
+  toast('Đã xoá toàn bộ lịch sử','success');
+}
+
+// ============ NAVIGATION ============
+function showPage(pageId, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  if(el) el.classList.add('active');
+  const titles={
+    'page-ranking':'📊 Bảng Xếp Hạng',
+    'page-upload':'📁 Cập Nhật Số Liệu',
+    'page-history':'📋 Lịch Sử',
+    'page-ctv':'👥 Quản Lý CTV',
+  };
+  document.getElementById('topbar-title').textContent = titles[pageId]||'';
+}
+
+function filterTeam(t, el){
+  teamFilter = t;
+  document.querySelectorAll('.nav-team').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function switchPeriod(p, btn){
+  period = p;
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function changeWeek(dir){
+  if(period==='month') return;
+  weekOffset += dir;
+  render();
+}
+
+// ============ TOAST ============
+function toast(msg, type=''){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className='toast '+(type||'');
+  el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+// ============ INIT ============
+render();
+</script>
+</body>
+</html>
